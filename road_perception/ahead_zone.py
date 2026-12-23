@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 @dataclass
@@ -7,6 +7,7 @@ class RoadState:
     nearest: object | None        # the Detection that triggered, or None
     nearest_height_ratio: float   # box height / frame height, 0 if none in zone
     zone: tuple                   # (x1, y1, x2, y2) in pixels
+    detections: list = field(default_factory=list)   # everything detected
 
 
 class AheadZone:
@@ -35,9 +36,10 @@ class AheadZone:
                 best_ratio = ratio
                 nearest = d
 
-        return RoadState(
+                return RoadState(
             object_near=best_ratio >= self.near_ratio,
             nearest=nearest,
             nearest_height_ratio=best_ratio,
             zone=zone,
+            detections=list(detections),
         )
