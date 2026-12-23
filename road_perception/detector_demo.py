@@ -1,3 +1,4 @@
+from collections import deque
 import argparse
 import time
 
@@ -20,6 +21,7 @@ if not cap.isOpened():
 
 detector = RoadDetector(model_name=args.model, every_n=args.every)
 
+frame_times = deque(maxlen=30)
 prev = time.time()
 while True:
     ok, frame = cap.read()
@@ -36,8 +38,9 @@ while True:
                     cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 0), 1)
 
     now = time.time()
-    fps = 1.0 / max(now - prev, 1e-6)
+    frame_times.append(now - prev)
     prev = now
+    fps = len(frame_times) / max(sum(frame_times), 1e-6)
     cv2.putText(frame, f"FPS {fps:.1f}  every {args.every}  {args.model}",
                 (10, 25), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 255), 2)
 
